@@ -1,0 +1,251 @@
+<section class="hero" id="top" data-scene="1">
+  <div class="hero-grid">
+    <div class="badges glass-2" aria-label="Product promises">
+      {%- for block in section.blocks -%}
+        <div class="badge" {{ block.shopify_attributes }}>
+          <span class="bi">{{ block.settings.icon_svg }}</span>
+          <span>{{ block.settings.text }}</span>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    <div class="hero-copy">
+      <h1 class="d1 rv in">{{ section.settings.heading }}</h1>
+      <div class="rule rv rv-d1">
+        <i></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+        <i></i>
+      </div>
+      <p class="lede rv rv-d2">{{ section.settings.subtext | escape }}</p>
+      <div class="hero-cta rv rv-d3">
+        {%- if section.settings.button_1_text != blank -%}
+          <a class="btn btn-primary" href="{{ section.settings.button_1_link | default: '#shop' }}">
+            {{ section.settings.button_1_text | escape }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if section.settings.button_2_text != blank -%}
+          <a class="btn btn-ghost" href="{{ section.settings.button_2_link | default: '#shop' }}">{{ section.settings.button_2_text | escape }}</a>
+        {%- endif -%}
+      </div>
+
+      <div class="badgestrip rv rv-d4">
+        {%- for block in section.blocks limit: 3 -%}
+          <div class="glass-2">
+            {{ block.settings.icon_svg }}
+            {{ block.settings.text | replace: '<br>', ' ' }}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <div class="hero-prod" data-hero="{{ section.id }}">
+      {%- liquid
+        assign p1 = section.settings.product_1
+        assign p2 = section.settings.product_2
+        assign p3 = section.settings.product_3
+
+        if p1 == blank and collections.all.products_count > 0
+          assign p1 = collections.all.products[0]
+        endif
+        if p2 == blank and collections.all.products_count > 1
+          assign p2 = collections.all.products[1]
+        endif
+        if p3 == blank and collections.all.products_count > 2
+          assign p3 = collections.all.products[2]
+        endif
+
+        if p1 != blank
+          assign v1 = p1.selected_or_first_available_variant
+        endif
+        if p2 != blank
+          assign v2 = p2.selected_or_first_available_variant
+        endif
+        if p3 != blank
+          assign v3 = p3.selected_or_first_available_variant
+        endif
+      -%}
+
+      <div class="hstage" data-hero-stage>
+        <div class="hslide hs1 on" data-n="1">
+          {% render 'purelane-hero-bottle', product: p1, fallback_class: 'p-kbtl', extra_class: 'a d1' %}
+          <div class="glass-2 ptag">
+            <span class="lbl">Single bottle</span>
+            <span class="val">
+              {%- if v1 != blank -%}
+                <strong>{{ v1.price | money_without_trailing_zeros }}</strong>
+                {%- if v1.compare_at_price > v1.price -%}<s>{{ v1.compare_at_price | money_without_trailing_zeros }}</s>{%- endif -%}
+              {%- else -%}
+                <strong>&#8377;200</strong><s>&#8377;299</s>
+              {%- endif -%}
+            </span>
+            {%- if v1 != blank and v1.compare_at_price > v1.price -%}
+              {%- assign saving = v1.compare_at_price | minus: v1.price | times: 100 | divided_by: v1.compare_at_price -%}
+              <span class="cut">{{ saving }}% off</span>
+            {%- else -%}
+              <span class="cut">33% off</span>
+            {%- endif -%}
+          </div>
+        </div>
+
+        <div class="hslide hs2" data-n="2">
+          {% render 'purelane-hero-bottle', product: p2, fallback_class: 'p-tbtl', extra_class: 'a d1' %}
+          {% render 'purelane-hero-bottle', product: p1, fallback_class: 'p-kbtl', extra_class: 'b d2' %}
+          <div class="glass-2 ptag">
+            <span class="lbl">Any 2 products</span>
+            <span class="val">
+              {%- if v1 != blank and v2 != blank -%}
+                {%- assign total_price = v1.price | plus: v2.price -%}
+                {%- assign total_compare = v1.compare_at_price | plus: v2.compare_at_price -%}
+                <strong>{{ total_price | money_without_trailing_zeros }}</strong>
+                {%- if total_compare > total_price -%}<s>{{ total_compare | money_without_trailing_zeros }}</s>{%- endif -%}
+              {%- else -%}
+                <strong>&#8377;349</strong><s>&#8377;598</s>
+              {%- endif -%}
+            </span>
+            {%- if v1 != blank and v2 != blank and total_compare > total_price -%}
+              <span class="cut">Save {{ total_compare | minus: total_price | money_without_trailing_zeros }}</span>
+            {%- else -%}
+              <span class="cut">Save &#8377;249</span>
+            {%- endif -%}
+          </div>
+        </div>
+
+        <div class="hslide hs3" data-n="3">
+          {% render 'purelane-hero-bottle', product: p1, fallback_class: 'p-tbtl', extra_class: 'a d1' %}
+          {% render 'purelane-hero-bottle', product: p2, fallback_class: 'p-mbtl', extra_class: 'b d2' %}
+          {% render 'purelane-hero-bottle', product: p3, fallback_class: 'p-kbtl', extra_class: 'c d3' %}
+          <div class="glass-2 ptag">
+            <span class="lbl">Any 3 products</span>
+            <span class="val">
+              {%- if v1 != blank and v2 != blank and v3 != blank -%}
+                {%- assign total_price3 = v1.price | plus: v2.price | plus: v3.price -%}
+                {%- assign total_compare3 = v1.compare_at_price | plus: v2.compare_at_price | plus: v3.compare_at_price -%}
+                <strong>{{ total_price3 | money_without_trailing_zeros }}</strong>
+                {%- if total_compare3 > total_price3 -%}<s>{{ total_compare3 | money_without_trailing_zeros }}</s>{%- endif -%}
+              {%- else -%}
+                <strong>&#8377;499</strong><s>&#8377;897</s>
+              {%- endif -%}
+            </span>
+            {%- if v1 != blank and v2 != blank and v3 != blank and total_compare3 > total_price3 -%}
+              <span class="cut">Save {{ total_compare3 | minus: total_price3 | money_without_trailing_zeros }}</span>
+            {%- else -%}
+              <span class="cut">Save &#8377;398</span>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+
+      <div class="hdots" data-hero-dots>
+        <button type="button" class="on" aria-label="Show 1 product"></button>
+        <button type="button" aria-label="Show 2 products"></button>
+        <button type="button" aria-label="Show 3 products"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var root = document.querySelector('[data-hero="{{ section.id }}"]');
+    if (!root) return;
+    var dots = root.querySelectorAll('[data-hero-dots] button');
+    var slides = root.querySelectorAll('[data-hero-stage] .hslide');
+    dots.forEach(function (dot, index) {
+      dot.addEventListener('click', function () {
+        dots.forEach(function (d) { d.classList.remove('on'); });
+        slides.forEach(function (s) { s.classList.remove('on'); });
+        dot.classList.add('on');
+        if (slides[index]) slides[index].classList.add('on');
+      });
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Purelane Hero",
+  "tag": "section",
+  "class": "purelane-hero",
+  "settings": [
+    {
+      "type": "html",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Clean<br>That<br><span class=\"lime\">Lasts</span>"
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it."
+    },
+    {
+      "type": "product",
+      "id": "product_1",
+      "label": "Hero product 1 (prices for slide 1 & 2)"
+    },
+    {
+      "type": "product",
+      "id": "product_2",
+      "label": "Hero product 2 (prices for slides 2 & 3)"
+    },
+    {
+      "type": "product",
+      "id": "product_3",
+      "label": "Hero product 3 (prices for slide 3)"
+    },
+    {
+      "type": "text",
+      "id": "button_1_text",
+      "label": "Primary button text",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "button_1_link",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "button_2_text",
+      "label": "Secondary button text",
+      "default": "How it works"
+    },
+    {
+      "type": "url",
+      "id": "button_2_link",
+      "label": "Secondary button link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Badge",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "html",
+          "id": "icon_svg",
+          "label": "Icon SVG"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text (use <br> for newline)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Hero",
+      "blocks": [
+        { "type": "badge", "settings": { "text": "Plant<br>powered", "icon_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z\"/><path d=\"M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z\"/></svg>" } },
+        { "type": "badge", "settings": { "text": "Safe for<br>kids & pets", "icon_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3 4.5 6v6.2c0 4.3 3.1 7.6 7.5 8.8 4.4-1.2 7.5-4.5 7.5-8.8V6L12 3Z\"/><path d=\"m9 12 2.2 2.2L15.4 10\"/></svg>" } },
+        { "type": "badge", "settings": { "text": "Zero harsh<br>chemicals", "icon_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.4\"/><path d=\"M6.4 17.6 17.6 6.4\"/></svg>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

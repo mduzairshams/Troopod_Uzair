@@ -1,0 +1,71 @@
+{% comment %}
+  Renders a product card
+
+  Accepts:
+  - product: {Object} Product Liquid object
+
+  Usage:
+  {% render 'purelane-product-card', product: product %}
+{% endcomment %}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign compare_at_price = current_variant.compare_at_price
+  assign price = current_variant.price
+  assign available = current_variant.available
+-%}
+
+<article class="glass card rv">
+  <div class="shot" style="position: relative; overflow: hidden;">
+    {%- if product.metafields.custom.badge != blank -%}
+      <span class="pill">{{ product.metafields.custom.badge }}</span>
+    {%- elsif compare_at_price > price and available -%}
+      <span class="pill" style="border-color: var(--accent); color: var(--accent);">Sale</span>
+    {%- elsif available == false -%}
+      <span class="pill" style="border-color: var(--paper-3); color: var(--paper-3);">Sold Out</span>
+    {%- endif -%}
+
+    <a href="{{ product.url }}" class="shot-link" aria-label="{{ product.title | escape }}" style="position: absolute; inset: 0; z-index: 2;"></a>
+    
+    {%- if product.featured_image != blank -%}
+      <img
+        src="{{ product.featured_image | image_url: width: 400 }}"
+        alt="{{ product.featured_image.alt | default: product.title | escape }}"
+        loading="lazy"
+        width="{{ product.featured_image.width }}"
+        height="{{ product.featured_image.height }}"
+        style="width: auto; height: 122px; object-fit: contain; margin: 0 auto;"
+      >
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' | replace: '<svg', '<svg style="height: 122px; width: auto; opacity: 0.3;"' }}
+    {%- endif -%}
+  </div>
+
+  <h4 style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.4em;"><a href="{{ product.url }}">{{ product.title | escape }}</a></h4>
+  
+  <div class="rate">
+    {%- if product.metafields.reviews.rating.value != blank -%}
+      <b>★ {{ product.metafields.reviews.rating.value }}</b> &middot; {{ product.metafields.reviews.rating_count }} reviews
+    {%- else -%}
+      <b>★ 5.0</b> &middot; 0 reviews
+    {%- endif -%}
+  </div>
+
+  <div class="pr">
+    <strong>{{ price | money_without_trailing_zeros }}</strong>
+    {%- if compare_at_price > price -%}
+      <s>{{ compare_at_price | money_without_trailing_zeros }}</s>
+      {%- assign saving = compare_at_price | minus: price | times: 100 | divided_by: compare_at_price -%}
+      <em>{{ saving }}% off</em>
+    {%- endif -%}
+  </div>
+
+  {%- if available -%}
+    <form method="post" action="/cart/add" class="add-to-cart-form">
+      <input type="hidden" name="id" value="{{ current_variant.id }}">
+      <button type="submit" class="btn btn-ghost btn-sm" style="width: 100%;">Add to cart</button>
+    </form>
+  {%- else -%}
+    <button type="button" class="btn btn-ghost btn-sm" style="width: 100%; opacity: 0.5; cursor: not-allowed;" disabled>Sold out</button>
+  {%- endif -%}
+</article>

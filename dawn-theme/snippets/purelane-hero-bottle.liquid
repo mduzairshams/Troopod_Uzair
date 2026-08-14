@@ -1,0 +1,25 @@
+{% comment %}
+  Hero product visual — real image when available, SVG bottle fallback otherwise.
+
+  Accepts:
+  - product: {Object} Product (optional)
+  - fallback_class: {String} SVG bottle class e.g. p-kbtl
+  - extra_class: {String} Position/animation classes e.g. "a d1"
+{% endcomment %}
+
+{%- if product != blank and product.featured_image != blank -%}
+  <img
+    class="hp {{ extra_class }}"
+    src="{{ product.featured_image | image_url: width: 600 }}"
+    alt="{{ product.title | escape }}"
+    loading="eager"
+    width="600"
+    height="{{ 600 | divided_by: product.featured_image.aspect_ratio | round }}"
+  >
+{%- else -%}
+  <span
+    class="hp {{ fallback_class }} {{ extra_class }}"
+    role="img"
+    aria-label="{% if product != blank %}{{ product.title | escape }}{% else %}Purelane product{% endif %}"
+  ></span>
+{%- endif -%}

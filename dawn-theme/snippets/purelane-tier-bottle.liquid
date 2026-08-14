@@ -1,0 +1,20 @@
+{% comment %}
+  Bundle tier product thumbnail — real image or SVG fallback.
+
+  Accepts:
+  - product: {Object} Product (optional)
+  - fallback_class: {String} SVG bottle class
+{% endcomment %}
+
+{%- if product != blank and product.featured_image != blank -%}
+  <img
+    class="pimg"
+    src="{{ product.featured_image | image_url: width: 200 }}"
+    alt="{{ product.title | escape }}"
+    loading="lazy"
+    width="200"
+    height="{{ 200 | divided_by: product.featured_image.aspect_ratio | round }}"
+  >
+{%- else -%}
+  <span class="pimg {{ fallback_class }}" role="img" aria-hidden="true"></span>
+{%- endif -%}
