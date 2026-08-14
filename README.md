@@ -1,3 +1,4 @@
+
 # Purelane Shopify Theme (Troopod Assignment)
 
 Dawn-based implementation of the [Troopod AI Product Engineer assignment](https://troopodaiengineerassignment.pages.dev/) homepage for the Purelane plant-based homecare brand.
@@ -78,3 +79,7 @@ Changes from the prototype HTML:
 - Inline CSS moved to `assets/purelane.css` for reuse across sections.
 - Semantic/accessibility tweaks: escaped text fields, `aria-label`s, section-scoped hero slider JS.
 - Hero heading uses an HTML setting so `<span class="lime">` markup works in the theme editor.
+=======
+# Troopod_Uzair
+This repository contains the assignment which was assigned by Troopod for Product Engineer Role
+
